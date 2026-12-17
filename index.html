@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartLife | Fitness & Nutrition</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--text:#172033;--muted:#758096;--primary:#635bdb;--border:#e8eaf2}
+body.dark{--bg:#101522;--surface:#1c2535;--text:#f0f3fa;--muted:#a5b0c3;--primary:#a39cff;--border:#344052}
+body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;transition:.25s}
+.sidebar{background:#171d35;color:white;min-height:100vh;padding:27px 20px}
+.brand{font-size:24px;font-weight:800;color:#a5a0ff}
+.sidebar a{display:block;padding:13px;margin:8px 0;color:#d7d9e8;text-decoration:none;border-radius:9px}
+.sidebar a:hover{background:#343a5a;color:white}
+.main{padding:30px}
+.card{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px}
+.form-control,.form-select{background:var(--surface);color:var(--text);border-color:var(--border)}
+.form-control:focus,.form-select:focus{background:var(--surface);color:var(--text)}
+.form-control::placeholder{color:var(--muted)}
+.muted{color:var(--muted)}
+.hero{background:linear-gradient(120deg,#34318a,#7569e8);color:white;border-radius:18px;padding:28px}
+.metric{font-size:27px;font-weight:800}
+.meal-card{height:100%;transition:.2s}
+.meal-card:hover{transform:translateY(-3px)}
+.food-item{padding:11px 0;border-bottom:1px solid var(--border)}
+.food-item:last-child{border:0}
+.food-name{font-weight:600}
+.food-qty{font-size:13px;color:var(--muted)}
+.tag{background:rgba(99,91,219,.12);color:var(--primary);padding:6px 10px;border-radius:20px;font-size:12px}
+.progress{height:8px;background:var(--border)}
+.progress-bar{background:var(--primary)}
+.card button.card{border:1px solid var(--border)}
+.card button.card:hover{border-color:var(--primary)}
+.table{color:var(--text)}
+.table thead th{color:var(--muted);font-weight:600}
+.section{display:none}
+.section.active{display:block}
+.btn-primary{background:var(--primary);border-color:var(--primary)}
+.btn-outline-primary{color:var(--primary);border-color:var(--primary)}
+.theme-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 13px;border-radius:9px}
+@media(max-width:767px){.sidebar{min-height:auto}.main{padding:16px}}
+</style>
+</head>
+
+<body>
+<div class="container-fluid">
+<div class="row">
+
+<aside class="col-md-2 sidebar">
+    <div class="brand">SmartLife.</div>
+    <small class="text-secondary">FITNESS & WELLNESS</small>
+    <nav class="mt-4">
+        <a href="#" onclick="showPage('overview')">◈ Overview</a>
+        <a href="#" onclick="showPage('assessment')">◎ Fitness Assessment</a>
+        <a href="#" onclick="showPage('diet')">☘ 30-Day Meal Planner</a>
+        <a href="#" onclick="showPage('grocery')">▤ Smart Grocery Optimizer</a>
+    </nav>
+    <div class="mt-5 text-secondary small">Eat better. Train smarter.</div>
+</aside>
+
+<main class="col-md-10 main">
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Fitness Dashboard</h4>
+        <small class="muted">Your personal nutrition assistant</small>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeButton">🌙 Dark mode</button>
+</div>
+
+<section id="overview" class="section active">
+    <div class="hero mb-4">
+        <h2 class="fw-bold">Build your healthier lifestyle.</h2>
+        <p class="mb-3">Personalized fitness goals, 30-day Indian meal plans and smart grocery budgeting.</p>
+        <button class="btn btn-light fw-semibold" onclick="showPage('assessment')">Start Fitness Assessment →</button>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card p-3"><small class="muted">BMI</small><div class="metric" id="overviewBMI">--</div><small class="muted">Body mass index</small></div></div>
+        <div class="col-md-3"><div class="card p-3"><small class="muted">Daily Calories</small><div class="metric" id="overviewCalories">--</div><small class="muted">Estimated target</small></div></div>
+        <div class="col-md-3"><div class="card p-3"><small class="muted">Protein</small><div class="metric" id="overviewProtein">--</div><small class="muted">Estimated daily target</small></div></div>
+        <div class="col-md-3"><div class="card p-3"><small class="muted">Daily Food Cost</small><div class="metric" id="overviewCost">--</div><small class="muted">Estimated meal cost</small></div></div>
+    </div>
+    <div class="card p-4">
+        <h5 class="fw-bold">Your daily progress</h5>
+        <p class="muted">Complete meals from your diet plan.</p>
+        <div class="progress mb-2"><div class="progress-bar" id="dailyProgress" style="width:0%"></div></div>
+        <span id="progressText" class="muted">0 of 4 meals completed</span>
+        <button class="btn btn-outline-primary mt-3" onclick="showPage('diet')">View meal plan</button>
+    </div>
+</section>
+
+<section id="assessment" class="section">
+    <h3 class="fw-bold">Fitness Assessment</h3>
+    <p class="muted">Enter your personal details and select your goal.</p>
+    <div class="card p-4">
+        <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Age</label><input type="number" id="age" class="form-control" placeholder="23"></div>
+            <div class="col-md-4"><label class="form-label">Gender for calorie estimate</label><select id="gender" class="form-select"><option value="male">Male</option><option value="female">Female</option></select></div>
+            <div class="col-md-4"><label class="form-label">Height (cm)</label><input type="number" id="height" class="form-control" placeholder="170"></div>
+            <div class="col-md-4"><label class="form-label">Weight (kg)</label><input type="number" id="weight" class="form-control" placeholder="80" step="0.1"></div>
+            <div class="col-md-4"><label class="form-label">Activity Level</label><select id="activity" class="form-select"><option value="1.2">Little exercise</option><option value="1.375">Light activity</option><option value="1.55" selected>Moderate activity</option><option value="1.725">Very active</option></select></div>
+            <div class="col-md-4"><label class="form-label">Fitness Goal</label><select id="goal" class="form-select"><option value="fat">Fat loss / Six-pack goal</option><option value="muscle">Muscle building</option><option value="recomp">Body recomposition</option><option value="maintain">Maintain fitness</option></select></div>
+            <div class="col-md-6"><label class="form-label">Food Preference</label><select id="dietType" class="form-select"><option value="nonveg">Non-vegetarian</option><option value="veg">Vegetarian</option></select></div>
+            <div class="col-md-6"><label class="form-label">Cuisine Preference</label><select id="cuisineType" class="form-select"><option value="both">South + North Indian</option><option value="south">South Indian</option><option value="north">North Indian</option></select></div>
+            <div class="col-md-6"><label class="form-label">Daily Food Budget (₹)</label><input type="number" id="budget" class="form-control" value="200" min="1"></div>
+        </div>
+        <button class="btn btn-primary mt-4" onclick="generatePlan()">Calculate & Generate My Plan</button>
+    </div>
+    <div id="assessmentResult" class="mt-4"></div>
+</section>
+
+<section id="diet" class="section">
+    <h3 class="fw-bold">30-Day Smart Meal Planner</h3>
+    <p class="muted">A changing South and North Indian meal schedule with no same meal repeated on consecutive days.</p>
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div><h5 class="fw-bold mb-1">Your monthly meal calendar</h5><small class="muted" id="planPreferenceText">Generate a plan from your fitness assessment.</small></div>
+            <button class="btn btn-primary" onclick="generateMonthlyPlan(true)">↻ Regenerate 30 Days</button>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-4"><label class="form-label">Cuisine</label><select id="plannerCuisine" class="form-select" onchange="handlePlannerPreferenceChange()"><option value="both">South + North Indian</option><option value="south">South Indian</option><option value="north">North Indian</option></select></div>
+            <div class="col-md-4"><label class="form-label">Food preference</label><select id="plannerDiet" class="form-select" onchange="handlePlannerPreferenceChange()"><option value="nonveg">Vegetarian + Non-vegetarian</option><option value="veg">Vegetarian only</option></select></div>
+            <div class="col-md-4"><label class="form-label">Show day</label><select id="daySelector" class="form-select" onchange="selectPlanDay(this.value)"><option value="1">Day 1</option></select></div>
+        </div>
+    </div>
+    <div class="row g-3 mb-4" id="monthStats">
+        <div class="col-md-4"><div class="card p-3"><small class="muted">Days planned</small><div class="metric" id="plannedDays">0 / 30</div></div></div>
+        <div class="col-md-4"><div class="card p-3"><small class="muted">Average daily calories</small><div class="metric" id="averageCalories">--</div></div></div>
+        <div class="col-md-4"><div class="card p-3"><small class="muted">30-day food estimate</small><div class="metric" id="monthlyFoodCost">₹--</div></div></div>
+    </div>
+    <div id="selectedDayPlan"></div>
+    <div class="card p-4 mt-4">
+        <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center"><div><h5 class="fw-bold mb-1">30-day calendar overview</h5><small class="muted">Choose any day to view its meals.</small></div><span class="tag">4 meals per day</span></div>
+        <div class="row g-3 mt-2" id="calendarGrid"></div>
+    </div>
+    <div class="card p-4 mt-4">
+        <h5 class="fw-bold">Selected day's nutrition summary</h5>
+        <div class="row text-center mt-3 g-3">
+            <div class="col-4"><h4 id="totalCalories">0</h4><small class="muted">Calories</small></div>
+            <div class="col-4"><h4 id="totalProtein">0g</h4><small class="muted">Protein</small></div>
+            <div class="col-4"><h4 id="totalCost">₹0</h4><small class="muted">Food cost</small></div>
+        </div>
+        <hr><p id="nutritionNotice" class="muted small mb-0">Nutrition values are estimates.</p>
+    </div>
+</section>
+
+<section id="grocery" class="section">
+    <h3 class="fw-bold">Smart Grocery Optimizer</h3>
+    <p class="muted">Combined ingredient quantities and estimated costs calculated from all 30 days.</p>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card p-3"><small class="muted">Unique grocery items</small><div class="metric" id="groceryItemCount">0</div></div></div>
+        <div class="col-md-4"><div class="card p-3"><small class="muted">Estimated 30-day cost</small><div class="metric" id="groceryTotalCost">₹0</div></div></div>
+        <div class="col-md-4"><div class="card p-3"><small class="muted">Estimated weekly cost</small><div class="metric" id="groceryWeeklyCost">₹0</div></div></div>
+    </div>
+    <div class="card p-4">
+        <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center">
+            <div><h5 class="fw-bold">Monthly shopping list</h5><small class="muted">Tick items as you purchase them.</small></div>
+            <div class="d-flex gap-2"><button class="btn btn-outline-primary btn-sm" onclick="downloadGroceryCSV()">Download CSV</button><button class="btn btn-outline-primary btn-sm" onclick="window.print()">Print list</button></div>
+        </div>
+        <div class="table-responsive mt-3">
+            <table class="table align-middle">
+                <thead><tr><th>Purchased</th><th>Grocery item</th><th>Required quantity</th><th>Estimated cost</th></tr></thead>
+                <tbody id="groceryRows"><tr><td colspan="4" class="muted">Generate your 30-day meal plan first.</td></tr></tbody>
+            </table>
+        </div>
+        <small class="muted">Prices are sample estimates. Actual costs vary by location, season, brand and store.</small>
+    </div>
+</section>
+
+<footer class="muted small text-center mt-5">SmartLife Fitness Planner | Educational nutrition estimates only.</footer>
+</main>
+</div>
+</div>
+
+<script>
+function toggleTheme(){
+    document.body.classList.toggle("dark");
+    const dark=document.body.classList.contains("dark");
+    localStorage.setItem("smartTheme",dark?"dark":"light");
+    document.getElementById("themeButton").textContent=dark?"☀️ Light mode":"🌙 Dark mode";
+}
+if(localStorage.getItem("smartTheme")==="dark"){
+    document.body.classList.add("dark");
+    document.getElementById("themeButton").textContent="☀️ Light mode";
+}
+function showPage(id){
+    document.querySelectorAll(".section").forEach(page=>page.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+const foodPlans={
+breakfast:[
+{name:"Idli with sambar",cuisine:"south",type:"veg",foods:[["Idli batter",180,"g",230,6,14],["Toor dal",25,"g",85,5,5],["Mixed vegetables",80,"g",35,2,5]]},
+{name:"Masala dosa",cuisine:"south",type:"veg",foods:[["Dosa batter",180,"g",250,6,16],["Potato",100,"g",87,2,4],["Onion",30,"g",12,.3,2]]},
+{name:"Ven pongal",cuisine:"south",type:"veg",foods:[["Rice",70,"g",250,5,5],["Moong dal",30,"g",105,7,5],["Cashew",8,"g",45,1.5,7]]},
+{name:"Rava upma",cuisine:"south",type:"veg",foods:[["Rava",75,"g",270,8,6],["Mixed vegetables",80,"g",35,2,5],["Peanuts",10,"g",57,2.5,3]]},
+{name:"Pesarattu",cuisine:"south",type:"veg",foods:[["Whole green gram",80,"g",275,19,12],["Onion",30,"g",12,.3,2],["Ginger",5,"g",4,.1,1]]},
+{name:"Appam with vegetable stew",cuisine:"south",type:"veg",foods:[["Appam batter",180,"g",240,5,15],["Mixed vegetables",120,"g",55,3,7],["Coconut milk",60,"ml",110,1,10]]},
+{name:"Poha",cuisine:"north",type:"veg",foods:[["Poha",75,"g",270,5,6],["Peanuts",12,"g",68,3,4],["Onion",30,"g",12,.3,2],["Potato",50,"g",44,1,2]]},
+{name:"Aloo paratha with curd",cuisine:"north",type:"veg",foods:[["Wheat flour",80,"g",290,10,6],["Potato",100,"g",87,2,4],["Curd",100,"g",60,3.5,8]]},
+{name:"Besan chilla",cuisine:"north",type:"veg",foods:[["Besan",70,"g",270,15,8],["Tomato",40,"g",7,.4,2],["Onion",30,"g",12,.3,2]]},
+{name:"Vegetable paratha",cuisine:"north",type:"veg",foods:[["Wheat flour",80,"g",290,10,6],["Mixed vegetables",80,"g",35,2,5],["Curd",80,"g",48,3,6]]},
+{name:"Paneer sandwich",cuisine:"north",type:"veg",foods:[["Bread",80,"g",210,7,12],["Paneer",60,"g",160,11,24],["Tomato",30,"g",5,.3,2]]},
+{name:"Egg dosa",cuisine:"south",type:"nonveg",foods:[["Dosa batter",160,"g",220,5,14],["Egg",2,"piece",144,13,14],["Onion",20,"g",8,.2,1]]},
+{name:"Oats and milk bowl",cuisine:"both",type:"veg",foods:[["Oats",50,"g",190,6.5,10],["Milk",200,"ml",122,6.4,14],["Banana",80,"g",71,.9,5]]},
+{name:"Egg bhurji with toast",cuisine:"north",type:"nonveg",foods:[["Egg",2,"piece",144,13,14],["Bread",60,"g",160,5,9],["Tomato",40,"g",7,.4,2]]},
+{name:"Ragi dosa",cuisine:"south",type:"veg",foods:[["Ragi flour",70,"g",235,5,7],["Urad dal",20,"g",70,5,4],["Curd",50,"g",30,1.8,4]]}
+],
+lunch:[
+{name:"South Indian meals with poriyal",cuisine:"south",type:"veg",foods:[["Rice",150,"g",195,3.6,11],["Toor dal",35,"g",120,7,7],["Mixed vegetables",150,"g",65,3,9],["Curd",80,"g",48,3,7]]},
+{name:"Sambar rice",cuisine:"south",type:"veg",foods:[["Rice",130,"g",169,3,9],["Toor dal",40,"g",138,8,8],["Mixed vegetables",120,"g",52,2.5,7]]},
+{name:"Curd rice",cuisine:"south",type:"veg",foods:[["Rice",140,"g",182,3.4,10],["Curd",150,"g",90,5,12],["Carrot",30,"g",12,.3,2]]},
+{name:"Lemon rice with sundal",cuisine:"south",type:"veg",foods:[["Rice",140,"g",182,3.4,10],["Peanuts",15,"g",85,4,5],["Chickpeas",50,"g",82,4.5,7],["Lemon",1,"piece",12,.4,3]]},
+{name:"Vegetable biryani with raita",cuisine:"south",type:"veg",foods:[["Rice",140,"g",182,3.4,10],["Mixed vegetables",150,"g",65,3,9],["Curd",100,"g",60,3.5,8]]},
+{name:"Rasam rice and beans poriyal",cuisine:"south",type:"veg",foods:[["Rice",140,"g",182,3.4,10],["Tomato",80,"g",14,.7,4],["Toor dal",20,"g",69,4,4],["Beans",80,"g",28,1.5,6]]},
+{name:"Rajma chawal",cuisine:"north",type:"veg",foods:[["Rice",140,"g",182,3.4,10],["Rajma",70,"g",230,16,12],["Tomato",60,"g",11,.5,3],["Onion",40,"g",16,.4,3]]},
+{name:"Chole with roti",cuisine:"north",type:"veg",foods:[["Chickpeas",80,"g",131,7,11],["Wheat flour",80,"g",290,10,6],["Tomato",50,"g",9,.4,3],["Onion",30,"g",12,.3,2]]},
+{name:"Dal tadka with jeera rice",cuisine:"north",type:"veg",foods:[["Rice",140,"g",182,3.4,10],["Moong dal",55,"g",190,13,9],["Onion",25,"g",10,.3,2]]},
+{name:"Paneer curry with chapati",cuisine:"north",type:"veg",foods:[["Paneer",90,"g",240,16,36],["Wheat flour",80,"g",290,10,6],["Tomato",60,"g",11,.5,3]]},
+{name:"Vegetable pulao with raita",cuisine:"north",type:"veg",foods:[["Rice",140,"g",182,3.4,10],["Mixed vegetables",150,"g",65,3,9],["Curd",100,"g",60,3.5,8]]},
+{name:"Chicken biryani",cuisine:"south",type:"nonveg",foods:[["Rice",150,"g",195,3.6,11],["Chicken",130,"g",215,40,42],["Onion",50,"g",20,.5,4],["Curd",40,"g",24,1.4,4]]},
+{name:"Fish curry rice",cuisine:"south",type:"nonveg",foods:[["Rice",140,"g",182,3.4,10],["Fish",120,"g",150,26,55],["Tomato",50,"g",9,.4,3]]},
+{name:"Chicken curry with roti",cuisine:"north",type:"nonveg",foods:[["Chicken",130,"g",215,40,42],["Wheat flour",80,"g",290,10,6],["Tomato",50,"g",9,.4,3]]},
+{name:"Egg curry with rice",cuisine:"north",type:"nonveg",foods:[["Egg",2,"piece",144,13,14],["Rice",140,"g",182,3.4,10],["Tomato",60,"g",11,.5,3]]}
+],
+snack:[
+{name:"Sundal",cuisine:"south",type:"veg",foods:[["Chickpeas",60,"g",98,5,8],["Coconut",10,"g",35,.3,3]]},
+{name:"Sprouts salad",cuisine:"south",type:"veg",foods:[["Whole green gram",60,"g",207,14,9],["Tomato",40,"g",7,.4,2],["Cucumber",50,"g",8,.3,3]]},
+{name:"Banana and peanuts",cuisine:"south",type:"veg",foods:[["Banana",100,"g",89,1.1,6],["Peanuts",15,"g",85,4,5]]},
+{name:"Masala corn",cuisine:"north",type:"veg",foods:[["Sweet corn",100,"g",96,3.4,12],["Lemon",1,"piece",12,.4,3]]},
+{name:"Roasted chana",cuisine:"north",type:"veg",foods:[["Roasted chana",35,"g",130,7,8]]},
+{name:"Fruit and curd bowl",cuisine:"north",type:"veg",foods:[["Mixed fruits",120,"g",75,1,15],["Curd",100,"g",60,3.5,8]]},
+{name:"Paneer cubes",cuisine:"north",type:"veg",foods:[["Paneer",60,"g",160,11,24]]},
+{name:"Peanut chaat",cuisine:"south",type:"veg",foods:[["Peanuts",30,"g",170,8,9],["Onion",20,"g",8,.2,1],["Tomato",30,"g",5,.3,2]]},
+{name:"Boiled eggs",cuisine:"both",type:"nonveg",foods:[["Egg",2,"piece",144,13,14]]},
+{name:"Milk and banana",cuisine:"both",type:"veg",foods:[["Milk",200,"ml",122,6.4,14],["Banana",80,"g",71,.9,5]]},
+{name:"Chicken soup",cuisine:"north",type:"nonveg",foods:[["Chicken",70,"g",116,22,23],["Mixed vegetables",60,"g",26,1.2,4]]}
+],
+dinner:[
+{name:"Idiyappam with vegetable kurma",cuisine:"south",type:"veg",foods:[["Rice flour",100,"g",366,6,7],["Mixed vegetables",120,"g",52,2.5,7],["Coconut milk",40,"ml",74,.7,7]]},
+{name:"Dosa with tomato chutney",cuisine:"south",type:"veg",foods:[["Dosa batter",160,"g",220,5,14],["Tomato",70,"g",13,.6,4],["Urad dal",10,"g",35,2.5,2]]},
+{name:"Vegetable uthappam",cuisine:"south",type:"veg",foods:[["Dosa batter",170,"g",235,5.5,15],["Mixed vegetables",70,"g",30,1.5,5]]},
+{name:"Chapati with vegetable kurma",cuisine:"north",type:"veg",foods:[["Wheat flour",90,"g",325,11,7],["Mixed vegetables",140,"g",61,3,9],["Curd",50,"g",30,1.8,4]]},
+{name:"Palak paneer with roti",cuisine:"north",type:"veg",foods:[["Paneer",80,"g",212,14,32],["Spinach",100,"g",23,2.9,8],["Wheat flour",80,"g",290,10,6]]},
+{name:"Moong dal khichdi",cuisine:"north",type:"veg",foods:[["Rice",70,"g",91,1.7,5],["Moong dal",55,"g",190,13,9],["Mixed vegetables",70,"g",30,1.5,5]]},
+{name:"Methi paratha with curd",cuisine:"north",type:"veg",foods:[["Wheat flour",90,"g",325,11,7],["Fenugreek leaves",40,"g",14,1.2,5],["Curd",100,"g",60,3.5,8]]},
+{name:"Ragi dosa with sambar",cuisine:"south",type:"veg",foods:[["Ragi flour",70,"g",235,5,7],["Urad dal",20,"g",70,5,4],["Toor dal",20,"g",69,4,4],["Mixed vegetables",60,"g",26,1.2,4]]},
+{name:"Vegetable semiya upma",cuisine:"south",type:"veg",foods:[["Semiya",75,"g",270,8,7],["Mixed vegetables",100,"g",43,2,6]]},
+{name:"Vegetable soup with toast",cuisine:"north",type:"veg",foods:[["Mixed vegetables",180,"g",78,3.5,11],["Bread",50,"g",132,4,8]]},
+{name:"Soya chunks rice bowl",cuisine:"both",type:"veg",foods:[["Rice",100,"g",130,2.4,7],["Soya chunks",40,"g",138,21,10],["Mixed vegetables",100,"g",43,2,6]]},
+{name:"Chicken dosa",cuisine:"south",type:"nonveg",foods:[["Dosa batter",150,"g",206,4.5,13],["Chicken",80,"g",132,25,26],["Onion",20,"g",8,.2,1]]},
+{name:"Egg curry with chapati",cuisine:"north",type:"nonveg",foods:[["Egg",2,"piece",144,13,14],["Wheat flour",80,"g",290,10,6],["Tomato",50,"g",9,.4,3]]},
+{name:"Grilled fish with rice",cuisine:"south",type:"nonveg",foods:[["Fish",120,"g",150,26,55],["Rice",100,"g",130,2.4,7],["Cucumber",60,"g",10,.4,4]]},
+{name:"Chicken roti roll",cuisine:"north",type:"nonveg",foods:[["Chicken",100,"g",165,31,32],["Wheat flour",80,"g",290,10,6],["Onion",30,"g",12,.3,2]]}
+]
+};
+
+const mealKeys=["breakfast","lunch","snack","dinner"];
+const mealNames={breakfast:"Breakfast",lunch:"Lunch",snack:"Evening Snack",dinner:"Dinner"};
+let completedMeals={},targets={},dailyBudget=200,monthlyPlan=[],selectedDay=1,groceryTotals=[];
+
+function calculateMealStats(meal){
+    return meal.foods.reduce((a,f)=>{a.calories+=f[3];a.protein+=f[4];a.cost+=f[5];return a},{calories:0,protein:0,cost:0});
+}
+function getFilteredMeals(key){
+    const cuisine=document.getElementById("plannerCuisine").value;
+    const diet=document.getElementById("plannerDiet").value;
+    return foodPlans[key].filter(meal=>{
+        const cuisineOK=cuisine==="both"||meal.cuisine===cuisine||meal.cuisine==="both";
+        const dietOK=diet==="nonveg"||meal.type==="veg";
+        return cuisineOK&&dietOK;
+    });
+}
+
+function generatePlan(){
+    const age=Number(document.getElementById("age").value);
+    const height=Number(document.getElementById("height").value);
+    const weight=Number(document.getElementById("weight").value);
+    const gender=document.getElementById("gender").value;
+    const activity=Number(document.getElementById("activity").value);
+    const goal=document.getElementById("goal").value;
+    const diet=document.getElementById("dietType").value;
+    dailyBudget=Number(document.getElementById("budget").value);
+    if(!Number.isInteger(age)||age<18||age>100||!Number.isFinite(height)||height<100||height>250||!Number.isFinite(weight)||weight<25||weight>300||!Number.isFinite(dailyBudget)||dailyBudget<=0){
+        alert("Please enter valid adult profile details and a positive food budget.");return;
+    }
+    const bmi=weight/Math.pow(height/100,2);
+    const bmr=gender==="male"?10*weight+6.25*height-5*age+5:10*weight+6.25*height-5*age-161;
+    const maintenance=bmr*activity;
+    let calorieTarget=maintenance,message="Maintain a balanced diet and regular physical activity.";
+    if(goal==="fat"){calorieTarget=maintenance*.90;message="A modest calorie deficit may support fat loss while preserving muscle."}
+    else if(goal==="muscle"){calorieTarget=maintenance*1.05;message="A small calorie surplus may support muscle growth alongside resistance training."}
+    else if(goal==="recomp"){message="Focus on consistent resistance training, adequate protein and recovery."}
+    const protein=weight*1.6;
+    targets={bmi,maintenance,calories:calorieTarget,protein,message};
+    document.getElementById("plannerCuisine").value=document.getElementById("cuisineType").value;
+    document.getElementById("plannerDiet").value=diet;
+    document.getElementById("assessmentResult").innerHTML=`
+      <div class="card p-4"><h5 class="fw-bold">Your assessment results</h5>
+      <div class="row mt-3 g-3">
+       <div class="col-md-3"><span class="muted">BMI</span><h3>${bmi.toFixed(1)}</h3></div>
+       <div class="col-md-3"><span class="muted">Maintenance</span><h3>${Math.round(maintenance)} kcal</h3></div>
+       <div class="col-md-3"><span class="muted">Goal calories</span><h3>${Math.round(calorieTarget)} kcal</h3></div>
+       <div class="col-md-3"><span class="muted">Protein estimate</span><h3>${Math.round(protein)} g</h3></div>
+      </div><hr><p>${message}</p><p class="muted small">BMI is a screening measure. Calorie and protein estimates are starting points, not personalized medical prescriptions.</p>
+      <button class="btn btn-primary" onclick="showPage('diet')">View 30-Day Meal Plan →</button></div>`;
+    document.getElementById("overviewBMI").textContent=bmi.toFixed(1);
+    document.getElementById("overviewCalories").textContent=Math.round(calorieTarget);
+    document.getElementById("overviewProtein").textContent=Math.round(protein)+"g";
+    generateMonthlyPlan(false);
+    showPage("assessment");
+}
+
+function generateMonthlyPlan(isRegenerate=false){
+    const filtered={};
+    for(const key of mealKeys){
+        filtered[key]=getFilteredMeals(key);
+        if(filtered[key].length<2){alert("Not enough meals for "+mealNames[key]+". Choose another cuisine or food preference.");return}
+    }
+    monthlyPlan=[];
+    const previous={breakfast:"",lunch:"",snack:"",dinner:""};
+    const lastUsedIndex={breakfast:-1,lunch:-1,snack:-1,dinner:-1};
+    for(let day=0;day<30;day++){
+        const dayPlan={};
+        for(const key of mealKeys){
+            const list=filtered[key];
+            let candidates=list.map((_,i)=>i);
+            for(let i=candidates.length-1;i>0;i--){
+                const j=Math.floor(Math.random()*(i+1));
+                [candidates[i],candidates[j]]=[candidates[j],candidates[i]];
+            }
+            let chosen=candidates.find(i=>list[i].name!==previous[key]);
+            if(chosen===undefined)chosen=(lastUsedIndex[key]+1)%list.length;
+            dayPlan[key]=list[chosen];
+            previous[key]=list[chosen].name;
+            lastUsedIndex[key]=chosen;
+        }
+        monthlyPlan.push(dayPlan);
+    }
+    selectedDay=1;
+    document.getElementById("planPreferenceText").textContent=`${document.getElementById("plannerCuisine").selectedOptions[0].text} · ${document.getElementById("plannerDiet").selectedOptions[0].text}`;
+    const daySelector=document.getElementById("daySelector");
+    daySelector.innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">Day ${i+1}</option>`).join("");
+    daySelector.value="1";
+    renderMonthlyPlan();
+    renderGrocery();
+    if(isRegenerate)showPage("diet");
+}
+function handlePlannerPreferenceChange(){if(monthlyPlan.length)generateMonthlyPlan(true)}
+function selectPlanDay(day){selectedDay=Number(day);renderSelectedDay()}
+
+function renderMonthlyPlan(){
+    document.getElementById("plannedDays").textContent=`${monthlyPlan.length} / 30`;
+    const dayStats=monthlyPlan.map(day=>mealKeys.reduce((sum,key)=>sum+calculateMealStats(day[key]).calories,0));
+    const avgCalories=dayStats.reduce((a,b)=>a+b,0)/dayStats.length;
+    const monthCost=monthlyPlan.reduce((sum,day)=>sum+mealKeys.reduce((x,key)=>x+calculateMealStats(day[key]).cost,0),0);
+    document.getElementById("averageCalories").textContent=Math.round(avgCalories)+" kcal";
+    document.getElementById("monthlyFoodCost").textContent="₹"+Math.round(monthCost).toLocaleString("en-IN");
+    document.getElementById("calendarGrid").innerHTML=monthlyPlan.map((day,i)=>{
+        const dayCost=mealKeys.reduce((sum,key)=>sum+calculateMealStats(day[key]).cost,0);
+        return `<div class="col-6 col-md-4 col-lg-3"><button class="card p-3 w-100 text-start ${selectedDay===i+1?'border-primary':''}" style="color:var(--text)" onclick="selectPlanDay(${i+1})">
+          <div class="d-flex justify-content-between"><strong>Day ${i+1}</strong><span class="tag">₹${Math.round(dayCost)}</span></div>
+          <small class="muted mt-2">${day.breakfast.name}</small><small class="muted">${day.lunch.name}</small>
+        </button></div>`;
+    }).join("");
+    renderSelectedDay();
+}
+function renderSelectedDay(){
+    if(!monthlyPlan.length)return;
+    const day=monthlyPlan[selectedDay-1];
+    const stats=mealKeys.reduce((sum,key)=>{
+        const s=calculateMealStats(day[key]);sum.calories+=s.calories;sum.protein+=s.protein;sum.cost+=s.cost;return sum;
+    },{calories:0,protein:0,cost:0});
+    document.getElementById("selectedDayPlan").innerHTML=`<div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Day ${selectedDay} meal schedule</h5><span class="tag">${Math.round(stats.calories)} kcal estimated</span></div>
+      <div class="row g-3">${mealKeys.map(key=>{
+        const meal=day[key],m=calculateMealStats(meal);
+        return `<div class="col-lg-6"><div class="card meal-card p-4"><div class="d-flex justify-content-between align-items-center"><h5 class="fw-bold">${mealNames[key]}</h5><span class="tag">${meal.cuisine==='both'?'Indian':meal.cuisine==='south'?'South Indian':'North Indian'}</span></div>
+          <div class="food-name fs-6 mb-2">${meal.name}</div>${meal.foods.map(food=>`<div class="food-item d-flex justify-content-between gap-2"><div><div class="food-name">${food[0]}</div><div class="food-qty">${food[1]} ${food[2]}</div></div><div class="text-end"><div class="small fw-bold">${food[3]} kcal</div><div class="food-qty">${food[4]}g protein</div></div></div>`).join("")}
+          <div class="d-flex justify-content-between mt-3"><span class="muted small">${Math.round(m.calories)} kcal · ${m.protein.toFixed(1)}g protein</span><strong>₹${Math.round(m.cost)}</strong></div>
+          <label class="mt-3 d-flex align-items-center gap-2"><input type="checkbox" ${completedMeals[selectedDay+"-"+key]?"checked":""} onchange="completeMeal('${key}',this.checked)"><small>Mark ${mealNames[key].toLowerCase()} completed</small></label>
+          </div></div>`;
+      }).join("")}</div>`;
+    document.getElementById("totalCalories").textContent=Math.round(stats.calories);
+    document.getElementById("totalProtein").textContent=stats.protein.toFixed(1)+"g";
+    document.getElementById("totalCost").textContent="₹"+Math.round(stats.cost);
+    document.getElementById("nutritionNotice").textContent=`Day ${selectedDay}: estimated ${Math.round(stats.calories)} kcal and ${stats.protein.toFixed(1)}g protein. Your calculated targets are ${Math.round(targets.calories||0)} kcal and ${Math.round(targets.protein||0)}g protein. Food values vary by recipe and portion size.`;
+    updateDailyProgress();
+}
+function completeMeal(key,checked){completedMeals[selectedDay+"-"+key]=checked;updateDailyProgress()}
+function updateDailyProgress(){
+    const completed=mealKeys.filter(key=>completedMeals[selectedDay+"-"+key]).length;
+    const progress=document.getElementById("dailyProgress");
+    const progressText=document.getElementById("progressText");
+    if(progress)progress.style.width=(completed/4*100)+"%";
+    if(progressText)progressText.textContent=completed+" of 4 meals completed for Day "+selectedDay;
+}
+
+function renderGrocery(){
+    if(!monthlyPlan.length)return;
+    const totals={};
+    monthlyPlan.forEach(day=>mealKeys.forEach(key=>day[key].foods.forEach(food=>{
+        const [name,qty,unit,kcal,protein,cost]=food;
+        const id=name.toLowerCase()+"|"+unit;
+        if(!totals[id])totals[id]={name,quantity:0,unit,cost:0};
+        totals[id].quantity+=qty;
+        totals[id].cost+=cost;
+    })));
+    groceryTotals=Object.values(totals).sort((a,b)=>a.name.localeCompare(b.name));
+    const totalCost=groceryTotals.reduce((sum,item)=>sum+item.cost,0);
+    document.getElementById("groceryItemCount").textContent=groceryTotals.length;
+    document.getElementById("groceryTotalCost").textContent="₹"+Math.round(totalCost).toLocaleString("en-IN");
+    document.getElementById("groceryWeeklyCost").textContent="₹"+Math.round(totalCost/30*7).toLocaleString("en-IN");
+    document.getElementById("groceryRows").innerHTML=groceryTotals.map(item=>`<tr>
+      <td><input type="checkbox" class="form-check-input grocery-check" aria-label="Mark ${item.name} purchased"></td>
+      <td class="fw-semibold">${item.name}</td><td>${formatQty(item.quantity)} ${item.unit}</td><td>₹${Math.round(item.cost).toLocaleString("en-IN")}</td></tr>`).join("");
+}
+function formatQty(value){return Number(value.toFixed(1)).toLocaleString("en-IN")}
+function downloadGroceryCSV(){
+    if(!groceryTotals.length){alert("Generate your meal plan first.");return}
+    const rows=[["Grocery item","30-day quantity","Unit","Estimated cost (INR)"],...groceryTotals.map(x=>[x.name,formatQty(x.quantity),x.unit,Math.round(x.cost)])];
+    const csv=rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\n");
+    const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="SmartLife-30-Day-Grocery-List.csv";a.click();URL.revokeObjectURL(url);
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+    document.getElementById("plannerCuisine").value="both";
+    document.getElementById("plannerDiet").value="nonveg";
+    generateMonthlyPlan(false);
+});
+</script>
+</body>
+</html>
